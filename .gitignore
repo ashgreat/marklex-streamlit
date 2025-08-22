@@ -54,8 +54,4 @@ Thumbs.db
 *.tmp
 *.temp
 
-# Ignore large embedding files - will be hosted elsewhere
-embeddings_8
-embeddings_bi_grams
-embeddings_8.trainables.syn1neg.npy
-embeddings_8.wv.vectors.npy
+# Large embedding files are now handled by Git LFS

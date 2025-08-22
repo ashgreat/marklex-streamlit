@@ -9,8 +9,6 @@ from gensim.models import Word2Vec
 import nltk
 from nltk.corpus import stopwords
 from nltk.tokenize import sent_tokenize, word_tokenize
-import requests
-from urllib.parse import urlparse
 
 # Page config
 st.set_page_config(
@@ -68,59 +66,12 @@ def create_default_lexicon():
                    'risk', 'security', 'compliance', 'audit']
     })
 
-def download_file_from_url(url, local_filename):
-    """Download a file from URL with progress bar"""
-    try:
-        response = requests.get(url, stream=True)
-        response.raise_for_status()
-        
-        total_size = int(response.headers.get('content-length', 0))
-        progress_bar = st.progress(0)
-        status_text = st.empty()
-        
-        with open(local_filename, 'wb') as f:
-            downloaded = 0
-            for chunk in response.iter_content(chunk_size=8192):
-                if chunk:
-                    f.write(chunk)
-                    downloaded += len(chunk)
-                    if total_size > 0:
-                        progress = downloaded / total_size
-                        progress_bar.progress(progress)
-                        status_text.text(f"Downloading {local_filename}: {downloaded//1024//1024}MB / {total_size//1024//1024}MB")
-        
-        progress_bar.empty()
-        status_text.empty()
-        return True
-    except Exception as e:
-        st.error(f"Error downloading {local_filename}: {e}")
-        return False
-
 @st.cache_resource
 def load_embedding_model(model_type='uni'):
-    """Load embedding model with caching and auto-download"""
+    """Load embedding model with caching"""
     candidates = ['embeddings_8', 'embeddings_bi_grams'] if model_type == 'uni' else ['embeddings_bi_grams', 'embeddings_8']
     
-    # URLs for embedding files (you'll need to host these somewhere)
-    embedding_urls = {
-        'embeddings_8': 'https://your-cloud-storage.com/embeddings_8',  # Replace with actual URL
-        'embeddings_bi_grams': 'https://your-cloud-storage.com/embeddings_bi_grams',  # Replace with actual URL
-        'embeddings_8.trainables.syn1neg.npy': 'https://your-cloud-storage.com/embeddings_8.trainables.syn1neg.npy',
-        'embeddings_8.wv.vectors.npy': 'https://your-cloud-storage.com/embeddings_8.wv.vectors.npy'
-    }
-    
     for candidate in candidates:
-        if not os.path.exists(candidate):
-            st.info(f"Embedding model {candidate} not found locally. Attempting to download...")
-            if candidate in embedding_urls:
-                if download_file_from_url(embedding_urls[candidate], candidate):
-                    st.success(f"✓ Downloaded {candidate}")
-                else:
-                    continue
-            else:
-                st.warning(f"No download URL configured for {candidate}")
-                continue
-                
         if os.path.exists(candidate):
             try:
                 model = Word2Vec.load(candidate)
@@ -129,8 +80,7 @@ def load_embedding_model(model_type='uni'):
             except Exception as e:
                 st.error(f"Failed to load model: {e}")
     
-    st.error(f"❌ No {model_type} embedding model available!")
-    st.info("Please contact the app maintainer to set up embedding model hosting.")
+    st.error(f"❌ No {model_type} embedding model found!")
     return None
 
 def create_lexicon_from_word(seed_word, num_words, model_type='uni'):
