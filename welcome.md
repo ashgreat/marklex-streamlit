@@ -6,7 +6,13 @@ We present **MarkLex**, an innovative web application that serves a dual purpose
 
 ## Key Features
 
-**1. Predefined Lexicon Analysis**
+**1. Custom Lexicon Creation** (Primary Feature)
+
+MarkLex integrates two domain-trained word embeddings models. Enter a seed word, and the model will produce a ranked list of semantically similar words. This empowers users to build lexicons beyond predefined categories effortlessly.
+
+Our models were trained using text from **13,312 unique firms'** SEC EDGAR filings over **23 years**, corresponding to about **543,747,600 sentences**, making the textual corpus exhaustive and diverse.
+
+**2. Predefined Lexicon Analysis** (Secondary Feature)
 
 MarkLex offers a predefined lexicon for analyzing eight major marketing constructs:
 - **Marketing** - Customer satisfaction, branding, product/service, advertising, promotion
@@ -18,13 +24,7 @@ MarkLex offers a predefined lexicon for analyzing eight major marketing construc
 - **Innovation**
 - **Investor Focus**
 
-Our lexicon was developed by training a domain-specific Word2Vec model using text from **13,312 unique firms'** SEC EDGAR filings over **23 years**, corresponding to about **543,747,600 sentences**. 
-
 **Validation Results**: 94% accuracy rate and 89% F1 score.
-
-**2. Custom Lexicon Creation**
-
-MarkLex integrates two domain-trained word embeddings models. Enter a seed word, and the model will produce a ranked list of semantically similar words. This empowers users to build lexicons beyond predefined categories effortlessly.
 
 ## How to Use
 
