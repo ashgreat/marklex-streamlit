@@ -5,6 +5,7 @@ import datetime
 import os
 from pathlib import Path
 import re
+from gensim.models import Word2Vec
 import nltk
 from nltk.corpus import stopwords
 from nltk.tokenize import sent_tokenize, word_tokenize
@@ -65,17 +66,44 @@ def create_default_lexicon():
                    'risk', 'security', 'compliance', 'audit']
     })
 
+@st.cache_resource
+def load_embedding_model(model_type='uni'):
+    """Load embedding model with caching"""
+    candidates = ['embeddings_8', 'embeddings_bi_grams'] if model_type == 'uni' else ['embeddings_bi_grams', 'embeddings_8']
+    
+    for candidate in candidates:
+        if os.path.exists(candidate):
+            try:
+                model = Word2Vec.load(candidate)
+                st.success(f"✓ Loaded {model_type} model")
+                return model
+            except Exception as e:
+                st.error(f"Failed to load model: {e}")
+    
+    st.error(f"❌ No {model_type} embedding model found!")
+    return None
+
 def create_lexicon_from_word(seed_word, num_words, model_type='uni'):
-    """Create lexicon from seed word - simplified version without Word2Vec"""
-    # Temporary simplified implementation
-    return pd.DataFrame({
-        'Message': [
-            'Lexicon creation feature is temporarily unavailable.',
-            'Word2Vec models are being optimized for deployment.',
-            'The text analysis feature below is fully functional.',
-            'Please use the Text Analysis tab for now.'
-        ]
-    })
+    """Create lexicon from seed word"""
+    try:
+        model = load_embedding_model(model_type)
+        if model is None:
+            return pd.DataFrame({'Error': ['Embedding model not found']})
+
+        seed_word_formatted = seed_word.lower().replace(' ', '_')
+
+        if seed_word_formatted not in model.wv.key_to_index:
+            return pd.DataFrame({'Error': [f'Word "{seed_word}" not found in vocabulary']})
+
+        sims = model.wv.most_similar(seed_word_formatted, topn=num_words)
+        df = pd.DataFrame(sims, columns=['Similar Word', 'Similarity Score'])
+        df['Similarity Score'] = df['Similarity Score'].round(3)
+        df.insert(0, 'Word Number', range(1, len(df) + 1))
+
+        return df
+
+    except Exception as e:
+        return pd.DataFrame({'Error': [f'Error: {str(e)}']})
 
 # Text processing functions
 def preprocess_text(text):
